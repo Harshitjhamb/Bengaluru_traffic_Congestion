@@ -1,206 +1,372 @@
-import numpy as np
+"""Run with streamlit run app/app_v2.py from the project root."""
+
+import calendar
+import json
+import os
+import sys
+from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import pandas as pd
 import streamlit as st
+from xgboost.core import XGBoostError
 
-st.set_page_config(page_title="Bengaluru Event-Driven Congestion", page_icon="🚦", layout="wide")
+from app.engine import (
+    MODEL_DIR,
+    ROOT,
+    allocate,
+    choices,
+    load_bundle,
+    recommend_resources,
+)
+from app.features import CAUSE, HOTSPOTS
+from app.geography import haversine_km, read_stations
+from app.visuals import embed_svg, footprint, label, summary
+
+st.set_page_config(
+    page_title="Bengaluru | Traffic response", layout="wide", page_icon="🚦"
+)
+st.html(Path(__file__).with_name("style.css"))
+model_dir = Path(os.environ.get("INCIDENT_MODEL_DIR", MODEL_DIR)).resolve()
+
 
 @st.cache_resource
-def load_bundle():
-    import joblib
-    return joblib.load('models/recommendation_engine_bundle_v2.pkl')
+def resources(directory):
+    bundle = load_bundle(directory)
+    return bundle, json.loads((directory / "metrics.json").read_text())
 
 
-B = load_bundle()
-HOTSPOTS = B['hotspots']
-
-
-def haversine_km(lat1, lon1, lat2, lon2):
-    R = 6371
-    p1, p2 = np.radians(lat1), np.radians(lat2)
-    dp, dl = np.radians(lat2 - lat1), np.radians(lon2 - lon1)
-    a = np.sin(dp / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dl / 2) ** 2
-    return 2 * R * np.arcsin(np.sqrt(a))
-
-
-def nearest_police_station(lat, lon, k=5):
-    sc = B['station_coords']
-    d = haversine_km(lat, lon, sc['latitude'].values, sc['longitude'].values)
-    idx = np.argsort(d)[:k]
-    return sc.iloc[idx]['police_station'].mode()[0], round(d[idx].mean(), 2)
-
-
-def nearest_corridor(lat, lon, k=5):
-    cc = B['corridor_coords']
-    d = haversine_km(lat, lon, cc['latitude'].values, cc['longitude'].values)
-    idx = np.argsort(d)[:k]
-    return cc.iloc[idx]['corridor'].mode()[0]
-
-
-def risk_bucket(score):
-    if score <= 4: return 'Low'
-    elif score <= 7: return 'Medium'
-    elif score <= 9: return 'High'
-    else: return 'Critical'
-
-
-def add_hotspot_distances(event):
-    for name, (hlat, hlon) in HOTSPOTS.items():
-        event[f'dist_{name}_km'] = haversine_km(event['latitude'], event['longitude'], hlat, hlon)
-    return event
-
-
-def add_circular_time_features(event):
-    event['hour_sin'] = np.sin(2 * np.pi * event['hour'] / 24)
-    event['hour_cos'] = np.cos(2 * np.pi * event['hour'] / 24)
-    event['month_sin'] = np.sin(2 * np.pi * event['month_num'] / 12)
-    event['month_cos'] = np.cos(2 * np.pi * event['month_num'] / 12)
-    event['dow_sin'] = np.sin(2 * np.pi * event['day_of_week'] / 7)
-    event['dow_cos'] = np.cos(2 * np.pi * event['day_of_week'] / 7)
-    return event
-
-
-def add_interaction_features(event):
-    cause_w = B['cause_score_map'].get(event['event_cause'], 1)
-    event['cause_score'] = cause_w
-    event['peak_x_cause'] = event['is_peak_hour'] * cause_w
-    event['weekend_x_cause'] = event['is_weekend'] * cause_w
-    return event
-
-
-def encode_single_event(event_dict, cat_cols, num_cols, target_columns, extra_numeric=None):
-    row = {c: event_dict.get(c) for c in cat_cols + num_cols}
-    if extra_numeric:
-        row.update(extra_numeric)
-    row_df = pd.DataFrame([row])
-    encoded = pd.get_dummies(row_df, columns=cat_cols)
-    return encoded.reindex(columns=target_columns, fill_value=0)
-
-
-def recommend_resources(event):
-    event = event.copy()
-    event.setdefault('zone', 'Unknown')
-    event.setdefault('veh_type', 'unknown')
-    event.setdefault('is_weekend', 1 if event.get('day_of_week', 0) in [5, 6] else 0)
-    event.setdefault('is_peak_hour', 1 if event.get('hour') in [7, 8, 9, 17, 18, 19, 20] else 0)
-    event.setdefault('is_night', 1 if (event.get('hour', 12) >= 22 or event.get('hour', 12) < 6) else 0)
-
-    event = add_hotspot_distances(event)
-    event = add_circular_time_features(event)
-    event = add_interaction_features(event)
-
-    detected_corridor = nearest_corridor(event['latitude'], event['longitude'])
-    event['corridor'] = detected_corridor
-
-    # 1. Priority (XGBoost)
-    Xp = encode_single_event(event, B['cat_features_fixed'], B['num_features_fixed'], B['priority_feature_cols'])
-    prob_high = B['priority_model'].predict_proba(Xp)[0][1]
-    pred_priority = 'High' if prob_high >= 0.5 else 'Low'
-
-    # 2. Road closure (XGBoost, tuned threshold)
-    Xc = encode_single_event(event, B['cat_features'], B['num_features'], B['closure_feature_cols'])
-    prob_closure = B['closure_model'].predict_proba(Xc)[0][1]
-    pred_closure = bool(prob_closure >= B['closure_threshold'])
-
-    # 3. Estimated severity — from PREDICTIONS, not ground truth (no leakage)
-    cause_w = B['cause_score_map'].get(event['event_cause'], 1)
-    type_w = 2 if event['event_type'] == 'planned' else 1
-    priority_w = 2 if pred_priority == 'High' else 1
-    closure_w = 2 if pred_closure else 0
-    est_severity = cause_w + type_w + priority_w + closure_w
-
-    # 4. Duration (XGBoost, log1p target)
-    Xd = encode_single_event(event, B['cat_features'], B['num_features'], B['duration_feature_cols'],
-                              extra_numeric={'severity_index': est_severity})
-    pred_dur_hrs = np.expm1(B['duration_model'].predict(Xd)[0])
-
-    officers = B['manpower_map'].get(est_severity, max(1, est_severity - 1))
-    risk = risk_bucket(est_severity)
-
-    if event['zone'] != 'Unknown' and event['zone'] in B['zone_station_map']:
-        station = B['zone_station_map'][event['zone']]
-        method = f"historical mode for {event['zone']}"
-    else:
-        station, dist = nearest_police_station(event['latitude'], event['longitude'])
-        method = f"nearest by GPS (~{dist} km)"
-
-    priority_confidence = prob_high if pred_priority == 'High' else 1 - prob_high
-    closure_confidence = prob_closure if pred_closure else 1 - prob_closure
-
-    return {
-        'predicted_priority': pred_priority,
-        'priority_confidence': round(float(priority_confidence), 3),
-        'predicted_road_closure': pred_closure,
-        'closure_probability': round(float(prob_closure), 3),
-        'closure_confidence': round(float(closure_confidence), 3),
-        'predicted_duration_hours': round(float(pred_dur_hrs), 2),
-        'estimated_severity_score': int(est_severity),
-        'risk_level': risk,
-        'recommended_officers': officers,
-        'recommend_barricading': pred_closure,
-        'recommended_police_station': station,
-        'station_assignment_method': method,
-        'detected_corridor': detected_corridor,
-        'nearest_hotspot_km': {k: round(float(event[f'dist_{k}_km']), 2) for k in HOTSPOTS},
+def editor(bundle):
+    st.html('<div class="titleline">Incident details</div>')
+    kind = st.segmented_control(
+        "Event type",
+        ["unplanned", "planned"],
+        default="unplanned",
+        format_func=label,
+        required=True,
+        width="stretch",
+        key="kind",
+    )
+    causes = choices(bundle, "event_cause")
+    cause = st.selectbox(
+        "Cause",
+        causes,
+        index=causes.index("vehicle_breakdown") if "vehicle_breakdown" in causes else 0,
+        format_func=label,
+        key="cause",
+    )
+    vehicle = st.selectbox(
+        "Vehicle type",
+        ["unknown"] + [v for v in choices(bundle, "veh_type") if v != "unknown"],
+        format_func=label,
+        key="vehicle",
+    )
+    locations = {
+        "City centre": (12.9716, 77.5946),
+        **{label(k): v for k, v in HOTSPOTS.items()},
     }
-
-
-RISK_COLORS = {'Low': '#2ecc71', 'Medium': '#f39c12', 'High': '#e74c3c', 'Critical': '#922b21'}
-
-
-def badge(text, color):
-    return f'<span style="background:{color};color:white;padding:4px 14px;border-radius:14px;font-weight:600;">{text}</span>'
-
-
-
-st.title("🚦 Bengaluru Event-Driven Congestion — Response Recommender")
-st.caption("Gridlock Hackathon 2.0 · Theme 2 · Predicts incident impact and recommends manpower, barricading, and station deployment")
-
-col_form, col_result = st.columns([1, 1.4])
-
-with col_form:
-    st.subheader("Incoming Event")
-    event_type = st.radio("Event Type", ["unplanned", "planned"], horizontal=True)
-    event_cause = st.selectbox("Cause", list(B['cause_score_map'].keys()))
-    lat = st.number_input("Latitude", value=12.9716, format="%.6f")
-    lon = st.number_input("Longitude", value=77.5946, format="%.6f")
-    c1, c2, c3 = st.columns(3)
-    hour = c1.slider("Hour", 0, 23, 9)
-    day_of_week = c2.selectbox("Day", list(range(7)),
-                                format_func=lambda x: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][x])
-    month_num = c3.selectbox("Month", list(range(1,13)), index=2)
-    zone = st.selectbox("Zone (optional — leave Unknown to auto-detect)",
-                         ['Unknown'] + sorted(B['zone_station_map'].keys()))
-    submit = st.button("🔍 Get Recommendation", type="primary", use_container_width=True)
-
-with col_result:
-    if submit:
-        event = {'event_type': event_type, 'event_cause': event_cause,
-                  'latitude': lat, 'longitude': lon, 'hour': hour,
-                  'day_of_week': day_of_week, 'month_num': month_num, 'zone': zone}
-        r = recommend_resources(event)
-
-        st.subheader("Recommendation")
-        m1, m2, m3, m4 = st.columns(4)
-        m1.markdown("**Priority**<br>" + badge(r['predicted_priority'],
-                    '#e74c3c' if r['predicted_priority']=='High' else '#3498db'), unsafe_allow_html=True)
-        m2.markdown("**Road Closure**<br>" + badge('YES' if r['predicted_road_closure'] else 'No',
-                    '#e74c3c' if r['predicted_road_closure'] else '#2ecc71'), unsafe_allow_html=True)
-        m3.markdown("**Risk Level**<br>" + badge(r['risk_level'], RISK_COLORS[r['risk_level']]), unsafe_allow_html=True)
-        m4.metric("Est. Duration", f"{r['predicted_duration_hours']} hrs")
-
-        st.write("")
-        d1, d2, d3 = st.columns(3)
-        d1.metric("Recommended Officers", r['recommended_officers'])
-        d2.metric("Barricading Needed", "Yes" if r['recommend_barricading'] else "No")
-        d3.metric("Priority Confidence", f"{r['priority_confidence']*100:.0f}%")
-
-        st.write("")
-        st.markdown(f"**Deploy from:** {r['recommended_police_station']}  \n"
-                    f"*({r['station_assignment_method']})*")
-        st.markdown(f"**Detected corridor:** {r['detected_corridor']}")
-        st.markdown(f"**Closure probability:** {r['closure_probability']*100:.1f}%  ·  "
-                    f"**Severity score:** {r['estimated_severity_score']}/11")
-
-        st.map(pd.DataFrame({'lat':[lat], 'lon':[lon]}), zoom=12)
+    place = st.selectbox("Location", [*locations, "Custom coordinates"], key="place")
+    if place == "Custom coordinates":
+        left, right = st.columns(2)
+        lat = left.number_input(
+            "Latitude", value=12.9716, step=0.001, format="%.6f", key="lat"
+        )
+        lon = right.number_input(
+            "Longitude", value=77.5946, step=0.001, format="%.6f", key="lon"
+        )
     else:
-        st.info("Fill in the event details and click **Get Recommendation**.")
+        lat, lon = locations[place]
+    zone = st.selectbox(
+        "Traffic zone",
+        ["Unknown"] + [z for z in choices(bundle, "zone") if z != "Unknown"],
+        key="zone",
+        help="Optional model input. This does not set the station or override the incident location.",
+    )
+    a, b, c = st.columns([1.1, 1, 1])
+    hour = a.selectbox(
+        "Hour · IST",
+        range(24),
+        index=9,
+        format_func=lambda h: f"{h:02d}:00",
+        key="hour",
+    )
+    day = b.selectbox(
+        "Day",
+        range(7),
+        index=1,
+        format_func=lambda d: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d],
+        key="day",
+    )
+    month = c.selectbox(
+        "Month",
+        range(1, 13),
+        index=min(bundle["fit_months"]) - 1,
+        format_func=lambda m: [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec",
+        ][m - 1],
+        key="month",
+    )
+    months = ", ".join(calendar.month_abbr[i] for i in bundle["fit_months"])
+    st.caption(
+        f"Estimates update as you edit. Months represented in training include {months}."
+    )
+    return {
+        "event_type": kind,
+        "event_cause": cause,
+        "latitude": lat,
+        "longitude": lon,
+        "veh_type": vehicle,
+        "hour": hour,
+        "day_of_week": day,
+        "month_num": month,
+        "zone": zone,
+    }, place
+
+
+def explanation(r, event):
+    with st.expander("How this estimate was calculated"):
+        st.write(
+            "Priority is an XGBoost prediction. Risk and staffing follow a separate rule."
+        )
+        st.write(
+            f"Cause {CAUSE[event['event_cause']]} + event type {1 + int(event['event_type'] == 'planned')} + "
+            f"priority {1 + int(r['predicted_priority'] == 'High')} + closure {2 * int(r['predicted_road_closure'])} "
+            f"= **{r['estimated_severity_score']} points**."
+        )
+        st.caption(
+            "The table groups TreeSHAP contributions to each model score in log-odds. Positive values raise the score relative to its baseline. They do not establish causation."
+        )
+        df = pd.DataFrame(r["contributions"])
+        st.dataframe(df.round(3), width="stretch")
+
+
+def planning(queue):
+    with st.container(key="plan"):
+        st.html('<div class="titleline">Staffing plan</div>')
+        st.caption(
+            "This simulation uses the incidents you add during this session. Nothing is dispatched or saved to a database."
+        )
+        if not queue:
+            st.info("Add an incident from the Incident tab to compare staffing needs.")
+            return
+        a, b, c = st.columns(3)
+        available = a.number_input(
+            "Officers available",
+            min_value=0,
+            max_value=10000,
+            value=15,
+            step=1,
+            key="available",
+        )
+        total = sum(item["result"]["recommended_officers"] for item in queue)
+        b.metric("Requested", total)
+        c.metric("Shortfall", max(0, total - available))
+        assigned = allocate([x["result"] for x in queue], available)
+        records = []
+        for item, n in zip(queue, assigned, strict=True):
+            r = item["result"]
+            records.append(
+                {
+                    "Incident": item["name"],
+                    "Station": r["recommended_police_station"],
+                    "Risk": r["risk_level"],
+                    "Requested": r["recommended_officers"],
+                    "Assigned": n,
+                    "Shortfall": r["recommended_officers"] - n,
+                }
+            )
+        st.dataframe(records, width="stretch", hide_index=True)
+        st.caption(
+            "Each additional officer has a smaller marginal benefit. The planner weights that benefit by severity, caps assignments at each request and breaks ties in queue order. It does not model travel times, shifts or jurisdiction."
+        )
+        left, right = st.columns([3, 1], vertical_alignment="bottom")
+        index = left.selectbox(
+            "Select incident to remove",
+            range(len(queue)),
+            format_func=lambda i: f"{i + 1} · {queue[i]['name']}",
+        )
+        if right.button("Remove incident", width="stretch"):
+            queue.pop(index)
+            st.rerun()
+
+
+def performance(metrics):
+    with st.container(key="notes"):
+        st.html('<div class="titleline">Model evaluation</div>')
+        tables = [metrics]
+        if model_dir == MODEL_DIR and (model_dir / "spatial_metrics.json").is_file():
+            tables.append(json.loads((model_dir / "spatial_metrics.json").read_text()))
+        st.caption(
+            "Later events measure performance over time. The area test trains a separate model with entire geographic cells held out. Both report only events within supported coverage."
+        )
+        results = []
+        for m in tables:
+            group = "Later events" if m["split"] == "time" else "Unseen areas"
+            for task in ("priority", "closure"):
+                v = m[task]
+                results.append(
+                    {
+                        "Holdout": group,
+                        "Task": task.capitalize(),
+                        "Scored": f"{v['rows']} / {m['counts']['test']}",
+                        "Accuracy": f"{v['accuracy']:.1%}",
+                        "Precision": f"{v['precision']:.1%}",
+                        "Recall": f"{v['recall']:.1%}",
+                        "F1": round(v["f1"], 3),
+                        "ROC AUC": round(v["roc_auc"], 3)
+                        if v["roc_auc"] is not None
+                        else None,
+                    }
+                )
+        st.dataframe(results, hide_index=True, width="stretch")
+        _, fp = metrics["closure"]["confusion_matrix"][0]
+        fn, tp = metrics["closure"]["confusion_matrix"][1]
+        st.write(
+            f"**Closure checks** · {tp} actual closures flagged, {fn} missed and {fp} false alarms. A low score cannot rule out a closure."
+        )
+        if "closure_at_half" in metrics:
+            baseline = metrics["closure_at_half"]["confusion_matrix"]
+            st.caption(
+                f"At a fixed 50% threshold the same classifier flagged {baseline[1][1]} actual closures and raised {baseline[0][1]} false alarms. The chosen threshold prioritizes recall using validation F2."
+            )
+        duration = metrics["duration"]
+        if duration["mae_hours"] is not None:
+            st.write(
+                f"**Duration** · Mean absolute error was {duration['mae_hours'] * 60:.0f} minutes on {duration['rows']} closed events lasting at most 24 hours. The training median gave {duration['median_baseline_mae_hours'] * 60:.0f} minutes of error."
+            )
+        st.caption(
+            "Only historical data is used. Scores are uncalibrated. Staffing rules have not been validated against dispatch outcomes."
+        )
+
+
+def main():
+    try:
+        bundle, metrics = resources(model_dir)
+    except (OSError, ValueError, KeyError, XGBoostError):
+        st.error(
+            "Unable to load the model files. Check the model directory and its manifest."
+        )
+        return
+    try:
+        sites = read_stations(ROOT / "private" / "stations.csv")
+    except (ValueError, OSError):
+        st.warning(
+            "Station directory rejected. Only historical area suggestions are available."
+        )
+        sites = None
+    st.html(
+        embed_svg("""
+        <div class="topline"><div class="brand">
+        <div class="mark"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M5 28V17Q5 10 12 10H25M30 8v11q0 7-7 7H11" fill="none" stroke="#65dec1" stroke-width="3.3" stroke-linecap="round"/>
+        <circle cx="25" cy="10" r="4" fill="#ffbe5b"/><circle cx="11" cy="26" r="4" fill="#fff"/></svg></div>
+        <div><div class="eyebrow">Bengaluru</div><div class="headline">Traffic incident response</div></div></div>
+        <span class="badge">Planning simulator</span></div>""")
+    )
+    queue = st.session_state.setdefault("queue", [])
+    entry, plan, report = st.tabs(
+        ["Incident", f"Staffing plan ({len(queue)})", "Evaluation"]
+    )
+    with entry:
+        left, right = st.columns([0.89, 1.4], gap="medium")
+        with left, st.container(key="editor"):
+            event, place = editor(bundle)
+        r = None
+        with right:
+            try:
+                r = recommend_resources(event, bundle, sites=sites, explanations=True)
+            except ValueError as exc:
+                st.error(str(exc))
+            else:
+                with st.container(key="prediction"):
+                    st.html(summary(r, bundle["duration_method"] == "training median"))
+                    st.html(
+                        '<div class="callout">Review every closure and staffing decision manually. Scores are uncalibrated and performance drops in unfamiliar areas.</div>'
+                    )
+                    if event["month_num"] not in bundle["fit_months"]:
+                        st.warning(
+                            "This month was absent from training. Treat this estimate as exploratory."
+                        )
+                    error = metrics["duration"]["mae_hours"]
+                    if error is not None:
+                        st.caption(
+                            f"Duration is uncertain. Historical median {bundle['duration_median_hours'] * 60:.0f} min · mean prediction error {error * 60:.0f} min."
+                        )
+                    duplicate = any(item["event"] == event for item in queue)
+                    if st.button(
+                        "Already in staffing plan"
+                        if duplicate
+                        else "Add to staffing plan",
+                        key="add",
+                        type="primary",
+                        width="stretch",
+                        disabled=duplicate,
+                    ):
+                        location = (
+                            place
+                            if place != "Custom coordinates"
+                            else f"{event['latitude']:.4f}, {event['longitude']:.4f}"
+                        )
+                        name = f"{label(event['event_cause'])} · {location} · {calendar.day_abbr[event['day_of_week']]} {event['hour']:02d}:00 · {calendar.month_abbr[event['month_num']]} · {label(event['veh_type'])}"
+                        queue.append({"name": name, "event": event, "result": r})
+                        st.rerun()
+                    explanation(r, event)
+        if r is not None:
+            with st.container(key="coverage"):
+                st.html('<div class="titleline">Local coverage</div>')
+                map_col, dist_col = st.columns([1.4, 1], gap="medium")
+                map_col.html(
+                    embed_svg(
+                        footprint(
+                            bundle["cells"], event["latitude"], event["longitude"]
+                        )
+                    )
+                )
+                with dist_col:
+                    st.write("**Distance to reference points**")
+                    st.caption(
+                        f"{event['latitude']:.5f}° N, {event['longitude']:.5f}° E · Straight-line distance"
+                    )
+                    distances = [
+                        (
+                            haversine_km(event["latitude"], event["longitude"], y, x),
+                            label(k),
+                        )
+                        for k, (y, x) in HOTSPOTS.items()
+                    ]
+                    for km, name in sorted(distances):
+                        st.html(
+                            f'<div class="spaced"><span class="quiet">{name}</span><span class="detailtext">{km:.1f} km</span></div>'
+                        )
+                if st.toggle(
+                    "Show street map",
+                    help="May request map tiles for this area from a third party.",
+                ):
+                    st.map(
+                        pd.DataFrame(
+                            [{"lat": event["latitude"], "lon": event["longitude"]}]
+                        ),
+                        zoom=12,
+                        height=290,
+                    )
+    with plan:
+        planning(queue)
+    with report:
+        performance(metrics)
+
+
+if __name__ == "__main__":
+    main()

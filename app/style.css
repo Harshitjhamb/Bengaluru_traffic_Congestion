@@ -1,0 +1,36 @@
+.stApp { background:#f3f6f8; }
+[data-testid="stHeader"] {background:transparent; height:2.5rem}
+.stMainBlockContainer {max-width:1390px;padding:2.8rem 3.3rem 3rem}
+.stApp .st-key-editor,.stApp .st-key-plan,.stApp .st-key-prediction,.stApp .st-key-coverage,.stApp .st-key-notes {background:white;border:1px solid #dce6e9;border-radius:18px;padding:20px 22px;box-shadow:0 3px 8px #102f4104}
+.stApp [data-testid="stWidgetLabel"] p {font-size:.84rem;color:#365363;font-weight:550}
+.stApp div[data-baseweb="tab-list"]{gap:24px}
+.stApp button[data-baseweb="tab"] p{font-size:.96rem;font-weight:600}
+.stApp [role="tabpanel"] {padding-top:1rem}
+.topline,.spaced {display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand {display:flex;align-items:center;gap:15px}
+.mark {display:grid;place-items:center;border-radius:15px;background:#0b3b43;height:54px;width:54px;flex:none}
+.headline {font-size:clamp(1.4rem,2.45vw,2rem);line-height:1.19;font-weight:720;letter-spacing:-.045em;color:#0e2e3a}
+.eyebrow {font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#007566}
+.badge {display:inline-block;background:#e3f3ee;color:#05675b;font-weight:650;font-size:12px;line-height:1.4;padding:6px 11px;border-radius:7px}
+.titleline {font-size:1.16rem;font-weight:670;color:#102f3c;letter-spacing:-.02em}
+.quiet {font-size:13px;color:#526b76;line-height:1.55}
+.callout {border-left:3px solid #e4a047;background:#fff6e5;color:#674715;padding:11px 15px;font-size:13px;line-height:1.55;border-radius:4px 10px 10px 4px}
+.facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}
+.fact {background:#f3f7f9;padding:14px 16px;border-radius:12px;min-height:96px}
+.fact:first-child {background:#103b43;color:white}
+.fact:first-child .quiet{color:#bde0df}
+.value {font-size:1.6rem;font-weight:680;line-height:1.45;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.review {background:#fff2da;color:#88530c}
+.details {display:flex;justify-content:space-between;gap:15px;align-items:flex-start;padding:15px 0;border-bottom:1px solid #e2eaed}
+.details:last-child {border:0;padding-bottom:2px}
+.detailtext {font-size:15px;font-weight:620;color:#153947;line-height:1.55}
+.bar {height:7px;position:relative;border-radius:6px;background:#d7e6e9;margin:13px 0 8px}
+.score {height:100%;border-radius:6px;background:#168678}
+.tick {position:absolute;height:15px;width:2px;background:#102f41;top:-4px}
+.legend {color:#536b77;font-size:.78rem;display:flex;align-items:center;gap:15px;flex-wrap:wrap;line-height:1.35}
+.legend i {display:inline-block;vertical-align:middle;margin-right:5px;width:9px;height:9px;border-radius:50%}
+.geo {margin:12px 0 10px;overflow:hidden;background:#0e3040;border-radius:12px}
+.geo img{display:block;width:100%;height:auto}
+.stApp .st-key-editor button[kind="primary"] {border-radius:10px}
+@media(max-width:950px){.stMainBlockContainer{padding:3.2rem 1.3rem 2rem}.stApp .st-key-editor,.stApp .st-key-plan,.stApp .st-key-prediction,.stApp .st-key-coverage,.stApp .st-key-notes {padding:16px}.fact{padding:11px}.value{font-size:1.26rem}}
+@media(max-width:640px){.topline{align-items:flex-start}.topline>.badge{display:none}.brand{gap:10px}.mark{height:42px;width:42px}.stMainBlockContainer{padding:3rem .9rem 2rem}.facts{gap:6px}.fact{padding:9px;min-height:unset}.quiet{font-size:12px}.value{font-size:1.15rem}.stApp div[data-baseweb="tab-list"]{gap:14px}.stApp button[data-baseweb="tab"] p{font-size:.86rem}.detailtext{font-size:14px}}

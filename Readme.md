@@ -1,249 +1,92 @@
-# Bengaluru Event-Driven Traffic Congestion - Response Recommender
+# Bengaluru traffic incident response
 
-> **Gridlock Hackathon 2.0 · Theme 2 · Event-Driven Congestion**
-> An ML-powered dashboard that predicts incident impact and recommends manpower, barricading, and police station deployment in real time.
+**Gridlock Hackathon 2.0 · Event-driven congestion**
 
----
+Explore an incident in Bengaluru, see which factors affect its priority and closure scores, and divide a limited pool of officers across several incidents. The app runs three XGBoost models locally in Streamlit. It uses historical events and has no live traffic feed or dispatch connection.
 
-## Overview of the project
+> **For simulation only.** Confirm closures, staffing needs and jurisdiction with a qualified operator. The closure model missed 47 of 123 recorded closures in the later-event test. A low score cannot rule out a closure.
 
-Bengaluru handles thousands of traffic incidents daily — from vehicle breakdowns to VIP movements and protests. This project trains three XGBoost models on 8,173 ASTRAM traffic events to:
+## Run the app
 
-- Predict **incident priority** (High / Low)
-- Predict **road closure requirement** (Yes / No)
-- Estimate **incident duration** (hours)
-- Recommend **officer count**, **deployment station**, and **barricading** based on the above
+Use Python 3.12. The repository includes native XGBoost model files, so inference works without the private training CSV.
 
-The Streamlit app uses **XGBoost** models for all three tasks, with rich feature engineering — circular sin/cos time encoding, haversine distances to 6 named congestion hotspots, and interaction features — the priority classifier reaches **ROC-AUC 0.95**, and mean prediction confidence across the priority + closure test sets is **~81%**. The priority model is deliberately regularized (shallow trees, `reg_lambda`, `min_child_weight`) rather than pushed to its highest achievable accuracy, so confidence on a live, freshly-typed incident varies realistically instead of reading ~96%+ on nearly every input.
-
----
-
-## Project Structure
-
-```
-Bengaluru_Traffic_Congestion-main/
-│
-├── .github/workflows/
-│   └── ci.yml                            # GitHub Actions — compile check + bundle/app smoke test
-│
-├── app/
-│   └── app_v2.py                            # Streamlit dashboard — XGBoost + feature engineering
-│
-├── assets/                                  # EDA & model visualisation outputs
-│   ├── bengaluru_hotspot_map.html           # Interactive Folium heatmap of all historical incidents
-│   ├── eda_extra1_planned_vs_unplanned.png
-│   ├── model1_confusion_matrix.png          # Priority classifier confusion matrix
-│   ├── model1_feature_importance.png        # Top-15 feature importances
-│   ├── model2_confusion_matrix.png          # Closure classifier confusion matrix
-│   ├── step2_distributions.png              # Feature distributions
-│   ├── step3_time_patterns.png              # Hourly / day-of-week traffic patterns
-│   ├── step4_severity.png                   # Severity index breakdown
-│   ├── step5_corridors_zones.png            # Corridor & zone analysis
-│   └── step5_zone_time_matrix.png           # Zone × time-block heatmap
-│
-├── Dataset/                               # gitignored — place Hack_dataset.csv here to train
-│
-├── models/
-│   ├── recommendation_engine_bundle_v2.pkl   # Trained bundle — XGBoost × 3 (what app_v2.py loads)
-│   └── v2_metrics.json                       # Real, computed evaluation numbers
-│
-├── notebook/
-│   └── train_v2.py                           # Training script — cleaning, feature engineering, XGBoost
-│
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
----
-
-## ML Pipeline
-
-### Dataset
-- **Source:** ASTRAM Bengaluru Traffic Events (`Hack_dataset.csv`)
-- **Size:** 8,173 rows × 46 columns
-- **Key columns:** `event_type`, `event_cause`, `latitude`, `longitude`, `priority`, `requires_road_closure`, `start_datetime`, `closed_datetime`, `corridor`, `zone`, `police_station`
-
-### Preprocessing
-1. Drop fully-null columns (`map_file`, `comment`, `meta_data`)
-2. Parse all datetime columns; remove rows with `end_datetime < start_datetime`
-3. Drop columns with >90% missing values
-4. Replace placeholder `0.0` in `endlatitude` / `endlongitude` with `NaN`
-5. Derive `duration_hrs` from `(closed_datetime − start_datetime)`
-6. Extract time features: `hour`, `day_of_week`, `month_num`
-7. Engineer binary flags: `is_weekend`, `is_peak_hour` (7–9 AM, 5–8 PM), `is_night` (10 PM–6 AM)
-8. Normalise `event_cause` (lowercase + strip)
-
-### Feature Engineering
-- **Circular time encoding:** `sin/cos` of hour, month, day-of-week
-- **Haversine distances** to 6 known congestion hotspots (MG Road, Silk Board, Hebbal, Marathahalli, Whitefield, Electronic City)
-- **Interaction features:** `peak_x_cause`, `weekend_x_cause`
-- **Cause severity score** from a lookup map
-
----
-
-### Exploratory Data Analysis
-
-**Event Distributions** — cause breakdown, planned vs unplanned, priority, status
-![Event distributions](assets/step2_distributions.png)
-
-**Time Patterns** — incidents by hour/day/month, hour×day heatmap
-![Time patterns](assets/step3_time_patterns.png)
-
-**Severity Analysis** — duration by cause, closure rate by cause, severity index distribution
-![Severity analysis](assets/step4_severity.png)
-
-**Corridor & Zone Analysis** — top corridors by risk, zone-wise incident load, police station load
-![Corridor and zone analysis](assets/step5_corridors_zones.png)
-
-**Zone × Time Manpower Matrix** — deployment planning heatmap
-![Zone time matrix](assets/step5_zone_time_matrix.png)
-
-**Planned vs Unplanned — Cause Comparison**
-![Planned vs unplanned](assets/eda_extra1_planned_vs_unplanned.png)
-
-**Priority Classifier — Confusion Matrix**
-![Priority confusion matrix](assets/model1_confusion_matrix.png)
-
----
-
-### Models
-
-| # | Task | Algorithm | Key Metric |
-|---|------|-----------|------------|
-| 1 | Priority classification (High / Low) | **XGBoost** (`scale_pos_weight`, regularized) | Acc 0.8939 · F1 0.9144 · **ROC-AUC 0.9511** |
-| 2 | Road closure classification (Yes / No) | **XGBoost** (`scale_pos_weight` for 7.3% imbalance) | Acc 0.9043 · F1 0.3651 · AUC 0.7815 (threshold 0.625) |
-| 3 | Duration regression (hours) | **XGBoost Regressor** (log1p-transformed target) | MAE 1.08 hrs · R²(log) 0.219 |
-
-The priority classifier's accuracy was validated with a **spatial group-holdout** (test-set GPS locations never seen in training) to confirm it's learning a genuine spatial/temporal pattern rather than memorizing repeated incident locations — accuracy held at 0.8852 / AUC 0.9479 under that harder split.
-
-**Why the priority model is deliberately regularized (in three rounds):** an initial, deeper/less-regularized version reached AUC 0.99, but was extremely overconfident on almost any input. (1) Shrinking `max_depth` to 3 and adding `reg_lambda`/`min_child_weight` fixed overconfidence in aggregate. (2) Testing the actual demo form (fixed default GPS, varying only cause) showed confidence still pinned ~90%+ regardless of cause — the model leaned almost entirely on location — so `colsample_bytree=0.6`/`colsample_bylevel=0.6` were added to force individual trees to sometimes train without access to latitude/longitude/hotspot-distance columns at all. (3) That still left most causes clustered within ~2 points of each other, because `cause_score` (the numeric severity weight per cause) was only ever exposed to the model *gated* behind `is_peak_hour`/`is_weekend` (zero outside peak hours) — adding it as its own direct feature let the model use it unconditionally. Confidence for a fixed location now spans ~73–85% across different causes, matching the 6 real severity tiers in `cause_score_map`, instead of collapsing to one flat number.
-
-**Imbalance handling:** `scale_pos_weight` (tuned via a small hyperparameter sweep) passed to the XGBoost closure model.
-**Leakage prevention:** `priority_score` and `closure_score` excluded from classifier features; `severity_index` used only for duration regression.
-
-### Model Bundle (`recommendation_engine_bundle_v2.pkl`)
-Serialised with `joblib` by `notebook/train_v2.py`, the bundle contains:
-- `priority_model`, `closure_model`, `duration_model` — all three are `XGBClassifier`/`XGBRegressor`
-- `priority_feature_cols`, `closure_feature_cols`, `duration_feature_cols`
-- `cat_features`, `num_features`, `cat_features_fixed`, `num_features_fixed`
-- `closure_threshold` (optimised for class imbalance via precision-recall sweep)
-- `cause_score_map`, `manpower_map`
-- `zone_station_map`, `station_coords`, `corridor_coords`
-- `hotspots` — lat/lon of the 6 named congestion points used for haversine distance features (not currently rendered in the app UI — see below)
-
----
-
-## Streamlit App (`app/app_v2.py`)
-
-### What It Does
-1. Accepts an incoming traffic event (type, cause, GPS, time, zone)
-2. Auto-detects the nearest **corridor** via haversine distance (hotspot distances are computed internally as model features, not displayed)
-3. Runs all three XGBoost models and computes a **severity score** (2–11)
-4. Outputs:
-   - Risk level (Low / Medium / High / Critical)
-   - Predicted priority + confidence
-   - Road closure prediction + closure probability
-   - Estimated duration
-   - Recommended officer count
-   - Recommended police station (zone lookup or GPS nearest-neighbour)
-   - Barricading recommendation
-   - A single-point map of the incident location (`st.map`)
-
-The UI is intentionally kept exactly as the original hackathon build — plain badges and `st.metric` values, no confidence-gauge widgets, hotspot-distance table, or embedded Folium map. Only the model layer underneath it (feature engineering + XGBoost) changed; the interface a dispatcher sees did not.
-
----
-
-## Setup & Installation
-
-### Prerequisites
-- Python 3.9+
-- pip
-
-### 1. Clone the repository
 ```bash
-git clone https://github.com/Harshitjhamb/Bengaluru_traffic_Congestion
+git clone https://github.com/Harshitjhamb/Bengaluru_traffic_Congestion.git
 cd Bengaluru_traffic_Congestion
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app/app_v2.py
 ```
 
-### 2. Create a virtual environment (recommended)
+On Windows, use `py -3.12 -m venv .venv` and activate with `.venv\Scripts\Activate.ps1` in PowerShell. On macOS, if XGBoost reports a missing `libomp.dylib`, install the OpenMP runtime with `brew install libomp` and restart Streamlit.
+
+Open [localhost:8501](http://localhost:8501). Try a vehicle breakdown at Silk Board, add it to **Staffing plan**, then add a second incident at Hebbal. Reduce the available headcount to see where shortfalls occur.
+
+- **Incident** updates as you edit event type, cause, vehicle, coordinates, zone or local time. Expand the explanation for the severity calculation and grouped TreeSHAP contributions in log-odds.
+- **Staffing plan** keeps a queue for the current session. Each request is capped and total assignments cannot exceed the available staff.
+- **Evaluation** shows coverage, false alarms, missed closures and duration error. Scores are uncalibrated model outputs.
+
+## What the tests show
+
+The ASTRAM sample has 8,173 events from November 2023 through April 2024. Cleaning retained 8,104. For the shipped model, 4,862 earlier events formed the training split, 1,621 formed the validation split and 1,621 formed the test split. Of the latter, 1,567 were within supported coverage and 54 were declined. The test window runs from 15 March to 8 April 2024 in India Standard Time.
+
+| Evaluation | Task | Scored / held out | Accuracy | Precision | Recall | F1 | ROC AUC | Average precision |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Later events | High priority | 1,567 / 1,621 | 87.9% | 91.8% | 88.7% | .902 | .943 | .963 |
+| Later events | Closure | 1,567 / 1,621 | 85.4% | 29.5% | 61.8% | .399 | .803 | .363 |
+| Unseen areas | High priority | 1,128 / 1,292 | 63.3% | 56.8% | 66.5% | .612 | .658 | .565 |
+| Unseen areas | Closure | 1,128 / 1,292 | 82.2% | 33.3% | 54.6% | .414 | .765 | .430 |
+
+The spatial experiment fits a separate model after holding out entire 0.02° grid cells. Accuracy falls substantially for high priority in unfamiliar areas. Both evaluations exclude unsupported points and use the vehicle and zone fields when recorded. Performance may differ if users leave them unknown.
+
+**Closure tradeoff.** The validation-selected cutoff is 0.3953. At that cutoff the model flagged 76 closures and produced 182 false alarms. At 0.5 the same model flagged 57 and produced 109 false alarms on the same incidents. Always predicting no closure would score 92.2% accuracy but detect zero closures. The original V2 scores came from a different split with a test-tuned cutoff and are not directly comparable.
+
+**Duration.** Only closed incidents lasting 0–24 hours are eligible. The later-event evaluation includes 496 such cases. The model's mean absolute error was 101.5 minutes, compared with 93.5 minutes for the training median. The app shows both the prediction and the historical median. In the spatial experiment the corresponding errors were 77.4 and 81.6 minutes on 363 cases. Treat these estimates as exploratory. An initial evaluation prompted the duration baseline comparison. The final selection uses validation error, and a new time window is needed for independent confirmation.
+
+[Later-event metrics](models/metrics.json) · [Spatial metrics](models/spatial_metrics.json) · [Priority feature importance](assets/model1_feature_importance.png)
+
+| Priority | Road closure |
+|---|---|
+| ![Priority confusion matrix](assets/model1_confusion_matrix.png) | ![Road closure confusion matrix](assets/model2_confusion_matrix.png) |
+
+## Modelling decisions
+
+1. The training script converts offset-aware timestamps to IST and treats naive values as local. It removes duplicates, demo events, inconsistent times, invalid labels and out-of-area rows. Missing closure timestamps do not exclude an event from classification.
+2. A shared [feature transformation](app/features.py) encodes cyclical time, weekends, local peak hours, cause interactions, vehicle type, zone and distances to six fixed reference points. Model coordinates are rounded to three decimal places. The priority classifier excludes corridor.
+3. Geographic summaries come only from the training partition. The app rejects nonfinite coordinates, points outside the demo envelope and locations farther than 2 km from any supported grid centre. Closure and duration use the same inferred corridor during fitting and prediction.
+4. The closure classifier compares six weight, depth and tree-count settings on validation data. The selected cutoff maximizes F2, which gives more weight to recall than precision. Test labels do not choose models or thresholds.
+5. Duration training uses out-of-fold priority and closure predictions grouped by GPS pair. No true priority or closure labels enter the duration features. Rows whose closures occurred after the next time split began are excluded from duration fitting or validation. Three log-duration regressors and a median baseline compete on validation MAE.
+
+## How recommendations work
+
+Severity adds the cause weight, one point for unplanned or two for planned, one for low priority or two for high, and two if closure is flagged. Risk is low at 4 or below, medium at 5–7, high at 8–9 and critical at 10–11. The [staffing table](app/features.py) is a manually chosen simulation rule.
+
+The [allocation routine](app/engine.py) maximizes the sum of `severity × log(1 + assigned)` across incidents. It awards each next officer to the largest remaining marginal gain, breaking ties by queue order. This objective gives diminishing returns and does not account for shifts, travel time, district boundaries or personnel qualifications.
+
+Station and corridor suggestions use coarse historical cells. Cells require at least five observations. A label needs at least five matching records and a strict majority. The nearest usable label within 2 km is a historical association. The app shows no station distance in this mode.
+
+For distances, supply an independently verified `private/stations.csv` with columns `police_station,latitude,longitude`. The app then uses straight-line distance to the nearest listed station site. No official directory is bundled. The default map is drawn locally. Enabling street tiles may contact a third-party map provider.
+
+## Reproduce training
+
+Place an authorized CSV at `Dataset/Hack_dataset.csv` or pass `--data PATH`. Required fields are `start_datetime`, `closed_datetime`, `event_type`, `event_cause`, `priority`, `requires_road_closure`, `latitude`, `longitude`, `police_station` and `corridor`. Optional fields are `end_datetime`, `veh_type` and `zone`.
+
 ```bash
-python -m venv venv
-source venv/bin/activate        # macOS / Linux
-venv\Scripts\activate           # Windows
+python notebook/train_v2.py --split time --output private/time
+python notebook/train_v2.py --split spatial --output private/spatial
+INCIDENT_MODEL_DIR=private/time python -m streamlit run app/app_v2.py
 ```
 
-### 3. Install dependencies
-```bash
-pip install -r requirements.txt
-```
+Each run needs a fresh output directory and produces three UBJ model files, a manifest and a metrics file. The shipped spatial report comes from the second run. Use `python -m pip install matplotlib==3.10.8` and `python -m notebook.render_metrics` to refresh the figures from the shipped models. The other EDA plots in `assets/` are from the original exploratory analysis.
 
-### 4. Run the Streamlit app
-```bash
-streamlit run app/app_v2.py
-```
-
-The app will open at `http://localhost:8501` in your browser.
-
-> **Note:** The pre-trained model bundle (`models/recommendation_engine_bundle_v2.pkl`) is included. No retraining is required to run the app.
-
----
-
-## Reproducing the Training
-
-`notebook/train_v2.py` is a standalone script (no notebook/Colab dependency) that cleans the raw CSV, builds the feature set described above, and trains all three XGBoost models.
+## Tests and data handling
 
 ```bash
-# Place the raw data at Dataset/Hack_dataset.csv (not tracked in git — see below)
-python notebook/train_v2.py
-```
-This regenerates `models/recommendation_engine_bundle_v2.pkl`, `models/v2_metrics.json`, and the confusion-matrix / feature-importance PNGs under `assets/`.
-
-> **Dataset:** `Hack_dataset.csv` (8,173 ASTRAM traffic events with addresses and GPS coordinates) is **not committed to this repo** — it's excluded via `.gitignore` since it contains real incident location/address data. Request it from the hackathon dataset owners and place it at `Dataset/Hack_dataset.csv` before running the script.
-
----
-
-## Dependencies (`requirements.txt`)
-
-```
-pandas>=2.0
-numpy>=1.24
-scikit-learn>=1.2
-xgboost>=1.7
-streamlit>=1.28
-joblib>=1.3
-folium>=0.14
-seaborn>=0.12
-matplotlib>=3.7
+python -m pip check
+python -m unittest discover -s tests -v
 ```
 
----
+Tests cover all six hotspots, 15 supported causes, both event types, invalid coordinates, simulated staffing shortages, Streamlit interactions and an end-to-end synthetic retraining run. One test changes held-out labels and checks that the fitted models stay identical.
 
-## EDA Highlights
-
-| Insight | Detail |
-|---------|--------|
-| Dataset size | 8,173 traffic events, 46 raw columns |
-| Event split | ~majority unplanned; minority planned |
-| Peak hours | 7–9 AM and 5–8 PM |
-| Top hotspots | Silk Board, Marathahalli, Hebbal, MG Road |
-| Severity range | 0–11 composite score (cause + type + priority + closure) |
-
-Visual outputs are saved to `assets/` and include distribution plots, time-pattern charts, corridor/zone heatmaps, and an interactive Folium map.
-
-## Known Hotspot Coordinates
-
-| Hotspot | Latitude | Longitude |
-|---------|----------|-----------|
-| MG Road | 12.9766 | 77.6075 |
-| Silk Board | 12.9174 | 77.6228 |
-| Hebbal | 13.0358 | 77.5970 |
-| Marathahalli | 12.9563 | 77.7010 |
-| Whitefield | 12.9698 | 77.7500 |
-| Electronic City | 12.8399 | 77.6770 |
-
----
-
-## License
-
-This project was developed as a hackathon submission. Dataset rights belong to ASTRAM / the hackathon organisers.
+Keep source CSVs, private directories and detailed maps out of Git. The native models and coarse summaries still reflect historical patterns. Previous Git revisions may retain the old pickle and detailed map. Dataset rights remain with the ASTRAM data providers and hackathon organizers.
