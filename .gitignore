@@ -6,3 +6,14 @@ venv/
 .env
 Dataset/
 models/v2_training_log.txt
+.venv/
+private/
+*.csv
+*.pkl
+*.joblib
+*.log
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.streamlit/secrets.toml
+assets/bengaluru_hotspot_map.html

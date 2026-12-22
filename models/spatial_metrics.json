@@ -1,0 +1,99 @@
+{
+  "split": "spatial",
+  "counts": {
+    "raw": 8173,
+    "clean": 8104,
+    "training": 5082,
+    "validation": 1730,
+    "test": 1292,
+    "validation_supported": 1470,
+    "test_supported": 1128,
+    "duration_training": 1518
+  },
+  "threshold_selection": "validation F2",
+  "priority": {
+    "rows": 1128,
+    "positive_rate": 0.43617021276595747,
+    "threshold": 0.5,
+    "accuracy": 0.6329787234042553,
+    "precision": 0.5677083333333334,
+    "recall": 0.6646341463414634,
+    "f1": 0.6123595505617978,
+    "roc_auc": 0.658047630004602,
+    "average_precision": 0.5651250833906178,
+    "confusion_matrix": [
+      [
+        387,
+        249
+      ],
+      [
+        165,
+        327
+      ]
+    ]
+  },
+  "closure": {
+    "rows": 1128,
+    "positive_rate": 0.11524822695035461,
+    "threshold": 0.34081465005874634,
+    "accuracy": 0.8218085106382979,
+    "precision": 0.3333333333333333,
+    "recall": 0.5461538461538461,
+    "f1": 0.4139941690962099,
+    "roc_auc": 0.7652805611222445,
+    "average_precision": 0.4297365534041822,
+    "confusion_matrix": [
+      [
+        856,
+        142
+      ],
+      [
+        59,
+        71
+      ]
+    ]
+  },
+  "closure_at_half": {
+    "rows": 1128,
+    "positive_rate": 0.11524822695035461,
+    "threshold": 0.5,
+    "accuracy": 0.8865248226950354,
+    "precision": 0.5086206896551724,
+    "recall": 0.45384615384615384,
+    "f1": 0.4796747967479675,
+    "roc_auc": 0.7652805611222445,
+    "average_precision": 0.4297365534041822,
+    "confusion_matrix": [
+      [
+        941,
+        57
+      ],
+      [
+        71,
+        59
+      ]
+    ]
+  },
+  "duration": {
+    "rows": 363,
+    "mae_hours": 1.289750025177276,
+    "r2_log": 0.14896675374345203,
+    "median_baseline_mae_hours": 1.360788778333716,
+    "tree_mae_hours": 1.289750025177276
+  },
+  "selection": {
+    "validation_f2": 0.47277936962750716,
+    "closure_weight_depth_trees": [
+      7,
+      5,
+      160
+    ],
+    "duration_method": "absoluteerror, depth 3",
+    "validation_mae_hours": {
+      "training median": 1.3582980692975486,
+      "squarederror, depth 3": 1.2914595759726226,
+      "absoluteerror, depth 2": 1.3125631182862065,
+      "absoluteerror, depth 3": 1.2728867858705661
+    }
+  }
+}

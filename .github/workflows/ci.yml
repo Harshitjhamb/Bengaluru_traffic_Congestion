@@ -1,49 +1,40 @@
 name: CI
 
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build-and-check:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: 2
+      OPENBLAS_NUM_THREADS: 1
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Install dependencies
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install and check dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Compile check (syntax + import errors)
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Guard private data and old exports
         run: |
-          python -m py_compile app/app_v2.py notebook/train_v2.py
-
-      - name: Smoke test — bundle loads and recommend_resources runs
-        run: |
-          python - <<'EOF'
-          import joblib
-          bundle = joblib.load('models/recommendation_engine_bundle_v2.pkl')
-          for key in ['priority_model', 'closure_model', 'duration_model', 'hotspots']:
-              assert key in bundle, f"missing bundle key: {key}"
-          print("Bundle OK — keys:", sorted(bundle.keys()))
-
-          src = open('app/app_v2.py').read().split('# ---------------- UI ----------------')[0]
-          ns = {}
-          exec(compile(src, 'app_v2.py', 'exec'), ns)
-          result = ns['recommend_resources']({
-              'event_type': 'unplanned', 'event_cause': 'vehicle_breakdown',
-              'latitude': 12.9716, 'longitude': 77.5946, 'hour': 9,
-              'day_of_week': 1, 'month_num': 3, 'zone': 'Unknown',
-          })
-          assert result['predicted_priority'] in ('High', 'Low')
-          print("recommend_resources() OK:", result)
-          EOF
+          if git ls-files | grep -Ei '(^|/)(Dataset|private)/|\.(csv|pkl|joblib)$|bengaluru_hotspot_map\.html$'; then
+            echo "Found private data or a legacy export."
+            exit 1
+          fi
+      - name: Verify training and Streamlit behavior
+        run: python -m unittest discover -s tests -v

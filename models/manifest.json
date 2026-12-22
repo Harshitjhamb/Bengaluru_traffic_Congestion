@@ -1,0 +1,1911 @@
+{
+  "version": 1,
+  "source": "Retrained \u00b7 time split",
+  "fit_months": [
+    11,
+    12,
+    1,
+    2
+  ],
+  "closure_threshold": 0.39534106850624084,
+  "cells": [
+    [
+      2564,
+      15537,
+      "Electronic City",
+      "Non-corridor"
+    ],
+    [
+      2564,
+      15538,
+      "Electronic City",
+      "Non-corridor"
+    ],
+    [
+      2568,
+      15530,
+      "Electronic City",
+      "Non-corridor"
+    ],
+    [
+      2568,
+      15535,
+      "Electronic City",
+      "Non-corridor"
+    ],
+    [
+      2571,
+      15518,
+      "Hulimavu",
+      "Bannerghata Road"
+    ],
+    [
+      2571,
+      15533,
+      "Electronic City",
+      "Non-corridor"
+    ],
+    [
+      2573,
+      15518,
+      "Hulimavu",
+      "Bannerghata Road"
+    ],
+    [
+      2574,
+      15531,
+      "Electronic City",
+      "Hosur Road"
+    ],
+    [
+      2575,
+      15519,
+      "Hulimavu",
+      "Bannerghata Road"
+    ],
+    [
+      2575,
+      15523,
+      "Hulimavu",
+      "Non-corridor"
+    ],
+    [
+      2575,
+      15525,
+      "Hulimavu",
+      "Non-corridor"
+    ],
+    [
+      2575,
+      15530,
+      "Electronic City",
+      "Hosur Road"
+    ],
+    [
+      2576,
+      15519,
+      "Hulimavu",
+      "Bannerghata Road"
+    ],
+    [
+      2576,
+      15522,
+      "Hulimavu",
+      "Non-corridor"
+    ],
+    [
+      2576,
+      15551,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2577,
+      15551,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2578,
+      15513,
+      "K.S. Layout",
+      "Non-corridor"
+    ],
+    [
+      2578,
+      15520,
+      null,
+      "Bannerghata Road"
+    ],
+    [
+      2578,
+      15528,
+      null,
+      "Hosur Road"
+    ],
+    [
+      2579,
+      15520,
+      "J.P. Nagar",
+      "Bannerghata Road"
+    ],
+    [
+      2579,
+      15525,
+      "Madiwala",
+      "Non-corridor"
+    ],
+    [
+      2580,
+      15509,
+      "K.S. Layout",
+      "Non-corridor"
+    ],
+    [
+      2580,
+      15520,
+      "Mico Layout",
+      "Bannerghata Road"
+    ],
+    [
+      2580,
+      15527,
+      null,
+      "Hosur Road"
+    ],
+    [
+      2580,
+      15532,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2581,
+      15509,
+      "K.S. Layout",
+      "Non-corridor"
+    ],
+    [
+      2581,
+      15515,
+      "J.P. Nagar",
+      "ORR West 1"
+    ],
+    [
+      2581,
+      15517,
+      "J.P. Nagar",
+      "ORR West 1"
+    ],
+    [
+      2581,
+      15520,
+      "Mico Layout",
+      "Bannerghata Road"
+    ],
+    [
+      2581,
+      15525,
+      "Madiwala",
+      null
+    ],
+    [
+      2581,
+      15526,
+      "Madiwala",
+      "Hosur Road"
+    ],
+    [
+      2582,
+      15510,
+      "K.S. Layout",
+      "Non-corridor"
+    ],
+    [
+      2582,
+      15517,
+      "J.P. Nagar",
+      "Non-corridor"
+    ],
+    [
+      2582,
+      15520,
+      "Mico Layout",
+      "Bannerghata Road"
+    ],
+    [
+      2582,
+      15525,
+      "HSR Layout",
+      "Hosur Road"
+    ],
+    [
+      2582,
+      15526,
+      "HSR Layout",
+      "Hosur Road"
+    ],
+    [
+      2583,
+      15513,
+      "Banashankari",
+      "ORR West 1"
+    ],
+    [
+      2583,
+      15514,
+      "Banashankari",
+      "Non-corridor"
+    ],
+    [
+      2583,
+      15515,
+      "Jayanagara",
+      "Non-corridor"
+    ],
+    [
+      2583,
+      15517,
+      "Jayanagara",
+      "Non-corridor"
+    ],
+    [
+      2583,
+      15519,
+      "Jayanagara",
+      "Non-corridor"
+    ],
+    [
+      2583,
+      15520,
+      "Mico Layout",
+      "Bannerghata Road"
+    ],
+    [
+      2583,
+      15522,
+      "Mico Layout",
+      "Non-corridor"
+    ],
+    [
+      2583,
+      15523,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2583,
+      15525,
+      "HSR Layout",
+      "ORR East 1"
+    ],
+    [
+      2583,
+      15535,
+      "Bellandur",
+      "Non-corridor"
+    ],
+    [
+      2584,
+      15518,
+      "Jayanagara",
+      "Non-corridor"
+    ],
+    [
+      2584,
+      15524,
+      "Madiwala",
+      "Hosur Road"
+    ],
+    [
+      2584,
+      15532,
+      "Bellandur",
+      "ORR East 1"
+    ],
+    [
+      2584,
+      15533,
+      "Bellandur",
+      "ORR East 1"
+    ],
+    [
+      2584,
+      15534,
+      "Bellandur",
+      "ORR East 1"
+    ],
+    [
+      2585,
+      15510,
+      "Banashankari",
+      "ORR West 1"
+    ],
+    [
+      2585,
+      15523,
+      "Madiwala",
+      "Hosur Road"
+    ],
+    [
+      2585,
+      15524,
+      "Madiwala",
+      "Hosur Road"
+    ],
+    [
+      2585,
+      15530,
+      null,
+      "ORR East 1"
+    ],
+    [
+      2586,
+      15509,
+      "Banashankari",
+      "ORR West 1"
+    ],
+    [
+      2586,
+      15523,
+      null,
+      "Hosur Road"
+    ],
+    [
+      2586,
+      15524,
+      "Adugodi",
+      "IRR(Thanisandra road)"
+    ],
+    [
+      2586,
+      15525,
+      "Adugodi",
+      "IRR(Thanisandra road)"
+    ],
+    [
+      2586,
+      15536,
+      null,
+      "ORR East 1"
+    ],
+    [
+      2586,
+      15537,
+      "HAL Old Airport",
+      "ORR East 1"
+    ],
+    [
+      2587,
+      15502,
+      "Jnanabharathi",
+      "Mysore Road"
+    ],
+    [
+      2587,
+      15503,
+      null,
+      "Mysore Road"
+    ],
+    [
+      2587,
+      15504,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2587,
+      15521,
+      "Mico Layout",
+      "Non-corridor"
+    ],
+    [
+      2587,
+      15522,
+      null,
+      "Hosur Road"
+    ],
+    [
+      2587,
+      15525,
+      "Adugodi",
+      "IRR(Thanisandra road)"
+    ],
+    [
+      2587,
+      15538,
+      "HAL Old Airport",
+      "ORR East 1"
+    ],
+    [
+      2587,
+      15541,
+      "HAL Old Airport",
+      "Non-corridor"
+    ],
+    [
+      2588,
+      15504,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2588,
+      15505,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2588,
+      15520,
+      "Wilson Garden",
+      "Non-corridor"
+    ],
+    [
+      2588,
+      15527,
+      "Ashok Nagar",
+      "IRR(Thanisandra road)"
+    ],
+    [
+      2588,
+      15539,
+      "HAL Old Airport",
+      "ORR East 1"
+    ],
+    [
+      2588,
+      15549,
+      "Whitefield",
+      "Non-corridor"
+    ],
+    [
+      2589,
+      15505,
+      "Byatarayanapura",
+      "ORR West 1"
+    ],
+    [
+      2589,
+      15506,
+      "Byatarayanapura",
+      "ORR West 1"
+    ],
+    [
+      2589,
+      15507,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2589,
+      15519,
+      "Wilson Garden",
+      "Non-corridor"
+    ],
+    [
+      2589,
+      15521,
+      "Adugodi",
+      null
+    ],
+    [
+      2589,
+      15540,
+      "HAL Old Airport",
+      "ORR East 1"
+    ],
+    [
+      2589,
+      15549,
+      "Whitefield",
+      "Non-corridor"
+    ],
+    [
+      2590,
+      15500,
+      "Jnanabharathi",
+      "Non-corridor"
+    ],
+    [
+      2590,
+      15507,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2590,
+      15508,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2590,
+      15519,
+      "Wilson Garden",
+      "Non-corridor"
+    ],
+    [
+      2590,
+      15521,
+      null,
+      "Hosur Road"
+    ],
+    [
+      2590,
+      15524,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2590,
+      15540,
+      "HAL Old Airport",
+      "ORR East 1"
+    ],
+    [
+      2591,
+      15508,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2591,
+      15509,
+      "Byatarayanapura",
+      "Mysore Road"
+    ],
+    [
+      2591,
+      15510,
+      null,
+      "Mysore Road"
+    ],
+    [
+      2591,
+      15517,
+      "Wilson Garden",
+      "Non-corridor"
+    ],
+    [
+      2591,
+      15518,
+      "Wilson Garden",
+      "Non-corridor"
+    ],
+    [
+      2591,
+      15521,
+      "Ashok Nagar",
+      "Hosur Road"
+    ],
+    [
+      2591,
+      15539,
+      "HAL Old Airport",
+      "Old Airport Road"
+    ],
+    [
+      2591,
+      15540,
+      "HAL Old Airport",
+      "Varthur Road"
+    ],
+    [
+      2591,
+      15542,
+      "HAL Old Airport",
+      "Varthur Road"
+    ],
+    [
+      2591,
+      15543,
+      "Whitefield",
+      "Varthur Road"
+    ],
+    [
+      2591,
+      15544,
+      "Whitefield",
+      "Varthur Road"
+    ],
+    [
+      2591,
+      15549,
+      "Whitefield",
+      "Varthur Road"
+    ],
+    [
+      2592,
+      15501,
+      "Jnanabharathi",
+      "Non-corridor"
+    ],
+    [
+      2592,
+      15503,
+      "Jnanabharathi",
+      "Non-corridor"
+    ],
+    [
+      2592,
+      15511,
+      "Chamarajpet",
+      "Mysore Road"
+    ],
+    [
+      2592,
+      15512,
+      "Chamarajpet",
+      "Mysore Road"
+    ],
+    [
+      2592,
+      15513,
+      "Chamarajpet",
+      "Mysore Road"
+    ],
+    [
+      2592,
+      15515,
+      "V.V.Puram (C.Pet)",
+      "Non-corridor"
+    ],
+    [
+      2592,
+      15517,
+      "Halasuru Gate",
+      null
+    ],
+    [
+      2592,
+      15518,
+      "Halasuru Gate",
+      "Non-corridor"
+    ],
+    [
+      2592,
+      15519,
+      "Halasuru Gate",
+      "Non-corridor"
+    ],
+    [
+      2592,
+      15521,
+      "Ashok Nagar",
+      "Hosur Road"
+    ],
+    [
+      2592,
+      15527,
+      "Halasur",
+      null
+    ],
+    [
+      2592,
+      15528,
+      "Halasur",
+      "Old Airport Road"
+    ],
+    [
+      2592,
+      15531,
+      "Jeevanbheemanagar",
+      "Old Airport Road"
+    ],
+    [
+      2592,
+      15540,
+      "HAL Old Airport",
+      null
+    ],
+    [
+      2593,
+      15501,
+      "Jnanabharathi",
+      "Non-corridor"
+    ],
+    [
+      2593,
+      15514,
+      "Chamarajpet",
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15515,
+      "City Market",
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15516,
+      null,
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15517,
+      "Halasuru Gate",
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15518,
+      "Halasuru Gate",
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15519,
+      "Halasuru Gate",
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15521,
+      "Ashok Nagar",
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15522,
+      "Ashok Nagar",
+      "Mysore Road"
+    ],
+    [
+      2593,
+      15524,
+      "Halasur",
+      "Non-corridor"
+    ],
+    [
+      2593,
+      15525,
+      "Halasur",
+      "Non-corridor"
+    ],
+    [
+      2593,
+      15528,
+      "Jeevanbheemanagar",
+      null
+    ],
+    [
+      2593,
+      15532,
+      "Jeevanbheemanagar",
+      null
+    ],
+    [
+      2593,
+      15540,
+      "HAL Old Airport",
+      "ORR East 2"
+    ],
+    [
+      2594,
+      15501,
+      "Jnanabharathi",
+      "Non-corridor"
+    ],
+    [
+      2594,
+      15514,
+      "Chamarajpet",
+      "Non-corridor"
+    ],
+    [
+      2594,
+      15517,
+      "Halasuru Gate",
+      "Mysore Road"
+    ],
+    [
+      2594,
+      15518,
+      "Halasuru Gate",
+      "Mysore Road"
+    ],
+    [
+      2594,
+      15519,
+      "Cubbon Park",
+      "Mysore Road"
+    ],
+    [
+      2594,
+      15521,
+      "Ashok Nagar",
+      "Mysore Road"
+    ],
+    [
+      2594,
+      15524,
+      "Halasur",
+      "Old Madras Road"
+    ],
+    [
+      2594,
+      15540,
+      "HAL Old Airport",
+      "ORR East 2"
+    ],
+    [
+      2595,
+      15502,
+      "Jnanabharathi",
+      "Non-corridor"
+    ],
+    [
+      2595,
+      15508,
+      "Vijayanagara",
+      "West of Chord Road"
+    ],
+    [
+      2595,
+      15510,
+      "Magadi Road",
+      "West of Chord Road"
+    ],
+    [
+      2595,
+      15511,
+      "Magadi Road",
+      "Magadi Road"
+    ],
+    [
+      2595,
+      15512,
+      "Magadi Road",
+      "Magadi Road"
+    ],
+    [
+      2595,
+      15513,
+      "Magadi Road",
+      "Magadi Road"
+    ],
+    [
+      2595,
+      15514,
+      "Chamarajpet",
+      "Non-corridor"
+    ],
+    [
+      2595,
+      15515,
+      "Upparpet",
+      "Non-corridor"
+    ],
+    [
+      2595,
+      15516,
+      "Upparpet",
+      "Non-corridor"
+    ],
+    [
+      2595,
+      15517,
+      "Halasuru Gate",
+      "Non-corridor"
+    ],
+    [
+      2595,
+      15518,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2595,
+      15520,
+      "Cubbon Park",
+      "Old Madras Road"
+    ],
+    [
+      2595,
+      15522,
+      null,
+      "Old Madras Road"
+    ],
+    [
+      2595,
+      15524,
+      "Halasur",
+      null
+    ],
+    [
+      2595,
+      15525,
+      "Halasur",
+      "Old Madras Road"
+    ],
+    [
+      2595,
+      15540,
+      null,
+      "ORR East 2"
+    ],
+    [
+      2596,
+      15503,
+      "Jnanabharathi",
+      "Non-corridor"
+    ],
+    [
+      2596,
+      15509,
+      "Magadi Road",
+      "Magadi Road"
+    ],
+    [
+      2596,
+      15513,
+      "Magadi Road",
+      "Non-corridor"
+    ],
+    [
+      2596,
+      15514,
+      "Chamarajpet",
+      "Non-corridor"
+    ],
+    [
+      2596,
+      15515,
+      "Upparpet",
+      "Non-corridor"
+    ],
+    [
+      2596,
+      15517,
+      "Cubbon Park",
+      "Non-corridor"
+    ],
+    [
+      2596,
+      15519,
+      "Cubbon Park",
+      "CBD 2"
+    ],
+    [
+      2596,
+      15520,
+      "Cubbon Park",
+      "Old Madras Road"
+    ],
+    [
+      2596,
+      15521,
+      "Shivajinagar",
+      null
+    ],
+    [
+      2596,
+      15522,
+      "Shivajinagar",
+      "CBD 1"
+    ],
+    [
+      2596,
+      15526,
+      "Jeevanbheemanagar",
+      "Old Madras Road"
+    ],
+    [
+      2597,
+      15504,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2597,
+      15505,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2597,
+      15506,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2597,
+      15511,
+      null,
+      null
+    ],
+    [
+      2597,
+      15512,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2597,
+      15514,
+      "Sheshadripuram",
+      "Non-corridor"
+    ],
+    [
+      2597,
+      15515,
+      "Sheshadripuram",
+      "Non-corridor"
+    ],
+    [
+      2597,
+      15516,
+      "High ground",
+      "Non-corridor"
+    ],
+    [
+      2597,
+      15518,
+      "High ground",
+      "Bellary Road 1"
+    ],
+    [
+      2597,
+      15519,
+      "Cubbon Park",
+      "CBD 2"
+    ],
+    [
+      2597,
+      15520,
+      "Shivajinagar",
+      null
+    ],
+    [
+      2597,
+      15521,
+      "Shivajinagar",
+      "Non-corridor"
+    ],
+    [
+      2597,
+      15528,
+      "Jeevanbheemanagar",
+      "Old Madras Road"
+    ],
+    [
+      2597,
+      15529,
+      "Banaswadi",
+      "Old Madras Road"
+    ],
+    [
+      2597,
+      15530,
+      null,
+      "Old Madras Road"
+    ],
+    [
+      2597,
+      15551,
+      "Mahadevapura",
+      "Non-corridor"
+    ],
+    [
+      2598,
+      15499,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2598,
+      15500,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2598,
+      15501,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2598,
+      15502,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2598,
+      15504,
+      "Kamakshipalya",
+      "Magadi Road"
+    ],
+    [
+      2598,
+      15510,
+      null,
+      "West of Chord Road"
+    ],
+    [
+      2598,
+      15514,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2598,
+      15515,
+      "Sheshadripuram",
+      "Non-corridor"
+    ],
+    [
+      2598,
+      15516,
+      "High ground",
+      "Non-corridor"
+    ],
+    [
+      2598,
+      15517,
+      "High ground",
+      "Bellary Road 1"
+    ],
+    [
+      2598,
+      15518,
+      "High ground",
+      "Bellary Road 1"
+    ],
+    [
+      2598,
+      15531,
+      "Banaswadi",
+      "Old Madras Road"
+    ],
+    [
+      2598,
+      15532,
+      "Banaswadi",
+      "Old Madras Road"
+    ],
+    [
+      2598,
+      15533,
+      "Banaswadi",
+      "Non-corridor"
+    ],
+    [
+      2598,
+      15543,
+      "Mahadevapura",
+      "Non-corridor"
+    ],
+    [
+      2598,
+      15547,
+      "Mahadevapura",
+      "Non-corridor"
+    ],
+    [
+      2599,
+      15517,
+      "High ground",
+      "Bellary Road 1"
+    ],
+    [
+      2599,
+      15519,
+      "High ground",
+      "Non-corridor"
+    ],
+    [
+      2599,
+      15521,
+      "Pulikeshinagar(F.Town)",
+      "Non-corridor"
+    ],
+    [
+      2599,
+      15523,
+      "Pulikeshinagar(F.Town)",
+      "Non-corridor"
+    ],
+    [
+      2599,
+      15532,
+      "Banaswadi",
+      "Non-corridor"
+    ],
+    [
+      2599,
+      15533,
+      "Banaswadi",
+      "ORR North 1"
+    ],
+    [
+      2599,
+      15534,
+      "Banaswadi",
+      "ORR North 1"
+    ],
+    [
+      2600,
+      15510,
+      "Rajajinagar",
+      "West of Chord Road"
+    ],
+    [
+      2600,
+      15511,
+      null,
+      null
+    ],
+    [
+      2600,
+      15517,
+      "Sadashivanagar",
+      "Bellary Road 1"
+    ],
+    [
+      2600,
+      15533,
+      "Banaswadi",
+      "ORR North 1"
+    ],
+    [
+      2600,
+      15535,
+      "Banaswadi",
+      "ORR East 2"
+    ],
+    [
+      2601,
+      15517,
+      "Sadashivanagar",
+      "Bellary Road 1"
+    ],
+    [
+      2601,
+      15519,
+      "R.T. Nagar",
+      "Non-corridor"
+    ],
+    [
+      2601,
+      15524,
+      "Pulikeshinagar(F.Town)",
+      "Airport New South Road"
+    ],
+    [
+      2601,
+      15533,
+      "Banaswadi",
+      "ORR North 1"
+    ],
+    [
+      2601,
+      15537,
+      "K.R. Pura",
+      "Non-corridor"
+    ],
+    [
+      2601,
+      15551,
+      "Mahadevapura",
+      "Non-corridor"
+    ],
+    [
+      2602,
+      15505,
+      "Rajajinagar",
+      "Non-corridor"
+    ],
+    [
+      2602,
+      15514,
+      "Malleshwaram",
+      "Non-corridor"
+    ],
+    [
+      2602,
+      15517,
+      "Sadashivanagar",
+      "Bellary Road 1"
+    ],
+    [
+      2602,
+      15539,
+      "K.R. Pura",
+      "Non-corridor"
+    ],
+    [
+      2602,
+      15540,
+      "K.R. Pura",
+      "Non-corridor"
+    ],
+    [
+      2603,
+      15511,
+      "Yeshwanthpura",
+      "Tumkur Road"
+    ],
+    [
+      2603,
+      15512,
+      null,
+      "Tumkur Road"
+    ],
+    [
+      2603,
+      15513,
+      "Sadashivanagar",
+      "Tumkur Road"
+    ],
+    [
+      2603,
+      15514,
+      "Sadashivanagar",
+      "Non-corridor"
+    ],
+    [
+      2603,
+      15515,
+      "Sadashivanagar",
+      "Non-corridor"
+    ],
+    [
+      2603,
+      15517,
+      "Sadashivanagar",
+      "Bellary Road 1"
+    ],
+    [
+      2603,
+      15532,
+      "Banaswadi",
+      "ORR North 1"
+    ],
+    [
+      2603,
+      15540,
+      "K.R. Pura",
+      "Non-corridor"
+    ],
+    [
+      2603,
+      15542,
+      "K.R. Pura",
+      "Non-corridor"
+    ],
+    [
+      2604,
+      15506,
+      "Rajajinagar",
+      "Non-corridor"
+    ],
+    [
+      2604,
+      15510,
+      "Yeshwanthpura",
+      "Tumkur Road"
+    ],
+    [
+      2604,
+      15511,
+      null,
+      "Tumkur Road"
+    ],
+    [
+      2604,
+      15512,
+      "Yeshwanthpura",
+      "Tumkur Road"
+    ],
+    [
+      2604,
+      15517,
+      "R.T. Nagar",
+      "Bellary Road 1"
+    ],
+    [
+      2604,
+      15531,
+      "Banaswadi",
+      "ORR North 1"
+    ],
+    [
+      2604,
+      15542,
+      "K.R. Pura",
+      "Non-corridor"
+    ],
+    [
+      2605,
+      15509,
+      "Yeshwanthpura",
+      "Tumkur Road"
+    ],
+    [
+      2605,
+      15516,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2605,
+      15517,
+      "R.T. Nagar",
+      "Bellary Road 1"
+    ],
+    [
+      2605,
+      15527,
+      null,
+      null
+    ],
+    [
+      2605,
+      15529,
+      null,
+      "ORR North 1"
+    ],
+    [
+      2605,
+      15544,
+      "K.R. Pura",
+      "Non-corridor"
+    ],
+    [
+      2606,
+      15507,
+      "Yeshwanthpura",
+      "Tumkur Road"
+    ],
+    [
+      2606,
+      15508,
+      "Yeshwanthpura",
+      "Tumkur Road"
+    ],
+    [
+      2606,
+      15517,
+      "Kodigehalli",
+      "Bellary Road 1"
+    ],
+    [
+      2606,
+      15526,
+      null,
+      "Airport New South Road"
+    ],
+    [
+      2607,
+      15505,
+      "Peenya",
+      "Tumkur Road"
+    ],
+    [
+      2607,
+      15506,
+      "Yeshwanthpura",
+      "Tumkur Road"
+    ],
+    [
+      2607,
+      15507,
+      "Yeshwanthpura",
+      null
+    ],
+    [
+      2607,
+      15508,
+      "Yeshwanthpura",
+      "ORR North 2"
+    ],
+    [
+      2607,
+      15518,
+      "Hebbala",
+      "Bellary Road 1"
+    ],
+    [
+      2607,
+      15526,
+      "Hennuru",
+      "ORR North 1"
+    ],
+    [
+      2608,
+      15503,
+      "Peenya",
+      "Tumkur Road"
+    ],
+    [
+      2608,
+      15504,
+      "Peenya",
+      "Tumkur Road"
+    ],
+    [
+      2608,
+      15508,
+      "Jalahalli",
+      "ORR North 2"
+    ],
+    [
+      2608,
+      15509,
+      "Jalahalli",
+      "ORR North 2"
+    ],
+    [
+      2608,
+      15510,
+      "Jalahalli",
+      "ORR North 2"
+    ],
+    [
+      2608,
+      15518,
+      "Hebbala",
+      "Bellary Road 1"
+    ],
+    [
+      2608,
+      15519,
+      "Hebbala",
+      "ORR North 1"
+    ],
+    [
+      2608,
+      15522,
+      "K.G. Halli",
+      "ORR North 1"
+    ],
+    [
+      2608,
+      15523,
+      null,
+      "ORR North 1"
+    ],
+    [
+      2608,
+      15524,
+      "Hennuru",
+      "Hennur Main Road"
+    ],
+    [
+      2608,
+      15525,
+      "Hennuru",
+      "Hennur Main Road"
+    ],
+    [
+      2608,
+      15528,
+      "Hennuru",
+      "Airport New South Road"
+    ],
+    [
+      2609,
+      15500,
+      "Peenya",
+      "Non-corridor"
+    ],
+    [
+      2609,
+      15501,
+      "Chikkabanavara",
+      "Tumkur Road"
+    ],
+    [
+      2609,
+      15502,
+      "Peenya",
+      "Tumkur Road"
+    ],
+    [
+      2609,
+      15503,
+      null,
+      "Tumkur Road"
+    ],
+    [
+      2609,
+      15510,
+      "Jalahalli",
+      "ORR North 2"
+    ],
+    [
+      2609,
+      15511,
+      "Jalahalli",
+      "ORR North 2"
+    ],
+    [
+      2609,
+      15516,
+      "Kodigehalli",
+      "ORR North 2"
+    ],
+    [
+      2609,
+      15517,
+      "Kodigehalli",
+      "ORR North 2"
+    ],
+    [
+      2609,
+      15518,
+      "Kodigehalli",
+      "Bellary Road 1"
+    ],
+    [
+      2609,
+      15522,
+      "Hebbala",
+      "ORR North 1"
+    ],
+    [
+      2610,
+      15498,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2610,
+      15499,
+      "Chikkabanavara",
+      "Non-corridor"
+    ],
+    [
+      2610,
+      15500,
+      "Chikkabanavara",
+      "Non-corridor"
+    ],
+    [
+      2610,
+      15511,
+      "Jalahalli",
+      "Non-corridor"
+    ],
+    [
+      2610,
+      15519,
+      "Hebbala",
+      "Bellary Road 1"
+    ],
+    [
+      2610,
+      15529,
+      "Hennuru",
+      "Non-corridor"
+    ],
+    [
+      2611,
+      15495,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2611,
+      15497,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2611,
+      15509,
+      "Jalahalli",
+      "Non-corridor"
+    ],
+    [
+      2611,
+      15519,
+      "Kodigehalli",
+      "Bellary Road 1"
+    ],
+    [
+      2611,
+      15529,
+      "Hennuru",
+      "Non-corridor"
+    ],
+    [
+      2612,
+      15492,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2612,
+      15493,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2613,
+      15490,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2613,
+      15491,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2613,
+      15519,
+      "Kodigehalli",
+      "Bellary Road 2"
+    ],
+    [
+      2613,
+      15528,
+      "Hennuru",
+      "Non-corridor"
+    ],
+    [
+      2614,
+      15489,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2614,
+      15517,
+      "Kodigehalli",
+      "Non-corridor"
+    ],
+    [
+      2614,
+      15519,
+      "Kodigehalli",
+      "Bellary Road 2"
+    ],
+    [
+      2615,
+      15487,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2615,
+      15488,
+      null,
+      "Non-corridor"
+    ],
+    [
+      2615,
+      15519,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2616,
+      15518,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2616,
+      15519,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2617,
+      15519,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2618,
+      15519,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2619,
+      15519,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2619,
+      15520,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2620,
+      15517,
+      "Yelahanka",
+      "Non-corridor"
+    ],
+    [
+      2620,
+      15518,
+      null,
+      null
+    ],
+    [
+      2620,
+      15519,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2620,
+      15520,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2621,
+      15520,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2622,
+      15516,
+      "Yelahanka",
+      "Non-corridor"
+    ],
+    [
+      2622,
+      15521,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2623,
+      15521,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2623,
+      15522,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2624,
+      15522,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2624,
+      15524,
+      "Yelahanka",
+      null
+    ],
+    [
+      2625,
+      15522,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2626,
+      15523,
+      "Yelahanka",
+      "Bellary Road 2"
+    ],
+    [
+      2638,
+      15529,
+      "Chikkajala",
+      "Bellary Road 2"
+    ]
+  ],
+  "duration_method": "squarederror, depth 3",
+  "duration_median_hours": 0.7487221158333334
+}
